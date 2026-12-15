@@ -7,7 +7,7 @@ anywhere else in the dataset scores high.
 
 ```
 python -m locatio.rank   [--k 10] [--model BAAI/bge-small-en-v1.5] [--limit N]
-python -m locatio.report --candidates 1500   # top-N ranked → data/work/curation_candidates.jsonl
+python -m locatio.report --candidates 3000   # top-N ranked → data/work/curation_candidates.jsonl
 #   … LLM judges the candidates → data/curation.jsonl (§8)
 python -m locatio.report [--top 300] [--ideas 150] [--max-per-hackathon 3]
 ```
@@ -205,6 +205,13 @@ game}, `clear` ≥ 0.5 and `persona_only` < 0.5. When `data/curation.jsonl`
 exists, projects without an entry are not eligible (the file covers the top
 N, so the lists never reach unjudged projects). Without the file every ranked
 project is eligible and the documents say they are not curated.
+
+The shipped `data/curation.jsonl` covers 3,369 projects: the top 3,000 of the
+final ranking, plus projects judged in an earlier run before ETHGlobal and
+Hackaday were added. The judge was `anthropic/claude-opus-5-5`, which saw only
+the candidate's title, tagline and first 1,200 description characters.
+Ten candidates got no answer because the model's cyber-safety filter refused
+security-themed text. They have no entry, so they are not eligible.
 
 **Diversity.** Walking the eligible projects in rank order, a project whose
 cosine similarity to an already-listed one is ≥ 0.80 is not listed; it is

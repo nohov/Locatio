@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import re
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -15,6 +16,31 @@ from typing import Iterable, Iterator
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW_DIR = ROOT / "data" / "raw"
+
+# Credentials that participants pasted into public writeups. Replaced before
+# anything is written so the dataset never republishes them.
+_SECRET_RE = re.compile(
+    r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE KEY-----"
+    r"|\b(?:pk|sk|tk)\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}"      # Mapbox
+    r"|\bhf_[A-Za-z0-9]{30,}"                                          # Hugging Face
+    r"|\bsk-(?:ant-|proj-)?[A-Za-z0-9_-]{20,}"                        # OpenAI / Anthropic
+    r"|\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36}\b|\bgithub_pat_[A-Za-z0-9_]{40,}"
+    r"|\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"                                  # AWS key id
+    r"|\bAIza[0-9A-Za-z_-]{35}"                                        # Google API key
+    r"|\bxox[abposr]-[A-Za-z0-9-]{10,}"                                # Slack
+    r"|\b(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{20,}"                     # Stripe
+    r"|\bglpat-[A-Za-z0-9_-]{20}"                                      # GitLab
+    r"|\bnpm_[A-Za-z0-9]{36}\b"
+    r"|\bSG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}"                     # SendGrid
+    r"|\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}",  # JWT
+    re.S,
+)
+
+
+def redact_secrets(text: str | None) -> str | None:
+    if not text:
+        return text
+    return _SECRET_RE.sub("[REDACTED]", text)
 
 
 @dataclass
@@ -41,6 +67,12 @@ class Project:
     prizes: list[str] = field(default_factory=list) # prize / track names won
     winner: bool = True          # only winners/finalists are written; keep True
     fetched_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat(timespec="seconds"))
+
+    def redact(self) -> None:
+        self.title = redact_secrets(self.title) or self.title
+        self.tagline = redact_secrets(self.tagline)
+        self.description = redact_secrets(self.description)
+        self.links = [link for link in self.links if redact_secrets(link) == link]
 
     def validate(self) -> None:
         src = self.source
@@ -82,6 +114,7 @@ def write_jsonl(path: Path, projects: Iterable[Project]) -> int:
     with _open(tmp, "w") as f:
         for p in projects:
             p.validate()
+            p.redact()
             if p.key in seen:
                 continue
             seen.add(p.key)

@@ -1,8 +1,6 @@
 # How Kindling works
 
-The code package and some files still use the project's first name, Locatio.
-
-Locatio collects **winning hackathon projects from public sources**: Devpost plus 20 other platforms, contests and archives. It then ranks every winner by **how unlike it is to the winners of _other_ hackathons**. The result is an idea bank of projects that have already convinced judges and don't repeat what everyone else builds.
+Kindling collects **winning hackathon projects from public sources**: Devpost plus 20 other platforms, contests and archives. It then ranks every winner by **how unlike it is to the winners of _other_ hackathons**. The result is an idea bank of projects that have already convinced judges and don't repeat what everyone else builds.
 
 - **[IDEAS.md](../IDEAS.md)**: 150 of the most novel winners, recast as project ideas and grouped by theme.
 - **[RANKINGS.md](../RANKINGS.md)**: the top 300 by novelty, each with the closest winner from another hackathon.
@@ -19,11 +17,11 @@ Locatio collects **winning hackathon projects from public sources**: Devpost plu
 
 Open <https://nohov.github.io/kindling/>. GitHub rebuilds it on every push to `main`, without pictures.
 
-To build your own copy, run `python -m locatio.ui` (needs only Python), then open `locatio.html`. It works offline and has search, a tab per source, saved projects (kept in your browser) and a random pick.
+To build your own copy, run `python -m kindling.ui` (needs only Python), then open `kindling.html`. It works offline and has search, a tab per source, saved projects (kept in your browser) and a random pick.
 
-It's built into `site/`, which can be published as it is. Pictures come from `python -m locatio.thumbnails` (macOS only); run that before rebuilding the page.
+It's built into `site/`, which can be published as it is. Pictures come from `python -m kindling.thumbnails` (macOS only); run that before rebuilding the page.
 
-Search (`locatio/search.js`) reads titles, pitches, topics and the start of each writeup, ranks the best match first, corrects typos and knows related words; add your own to `RELATED`.
+Search (`kindling/search.js`) reads titles, pitches, topics and the start of each writeup, ranks the best match first, corrects typos and knows related words; add your own to `RELATED`.
 
 The page shows two kinds of project, both from 2024 on and with no crypto.
 
@@ -33,7 +31,7 @@ The page shows two kinds of project, both from 2024 on and with no crypto.
 - X: posts with 500+ likes and a picture or video where someone shows a thing they built themselves. They need 10,000+ X followers, or 2,000+ and a notable employer.
 - Hacker News: "Show HN" posts with 250+ points.
 
-**Hackathon winners** must clear the bar in `locatio/bar.py`. Participation prizes, pool payouts and novelty awards don't count as wins. The rest need this many hard-engineering topics (FPGA, robotics, model training...) in the writeup:
+**Hackathon winners** must clear the bar in `kindling/bar.py`. Participation prizes, pool payouts and novelty awards don't count as wins. The rest need this many hard-engineering topics (FPGA, robotics, model training...) in the writeup:
 
 | Event | Top finish | Other prize |
 |---|---:|---:|
@@ -93,7 +91,7 @@ Every source has its own page under [`docs/sources/`](sources/) covering endpoin
 
 ## Record schema
 
-One JSON object per line. One record is one winning project at one hackathon (`locatio/schema.py`):
+One JSON object per line. One record is one winning project at one hackathon (`kindling/schema.py`):
 
 ```json
 {"id": "devpost:<slug>", "source": "devpost", "url": "...", "title": "...",
@@ -106,7 +104,7 @@ One JSON object per line. One record is one winning project at one hackathon (`l
 
 ## Collecting the data again
 
-This repo holds the finished data and the page. The scrapers, ranking code and tests that produced it were removed to keep it small. They are still in [an earlier version](https://github.com/nohov/kindling/tree/a963ce7), and the `sources/`, `locatio.rank` and `locatio.report` commands in these docs refer to it.
+This repo holds the finished data and the page. The scrapers, ranking code and tests that produced it were removed to keep it small. They are still in [an earlier version](https://github.com/nohov/kindling/tree/a963ce7), and the `sources/`, `locatio.rank` and `locatio.report` commands in these docs refer to it. The code was called `locatio` then.
 
 ## Licences and attribution
 

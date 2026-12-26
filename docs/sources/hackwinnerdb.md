@@ -16,7 +16,7 @@ python -m sources.hackwinnerdb --limit 50 # examine the first 50 entries only
 > Data from HackWinnerDB (https://github.com/notsointresting/hackwinnerdb), licensed
 > [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Code is MIT.
 
-Changes made when importing: only non-Devpost entries are kept; fields are mapped to the Locatio
+Changes made when importing: only non-Devpost entries are kept; fields are mapped to the Kindling
 schema (below); builders are dropped; auto-import placeholder summaries are dropped.
 
 ## What is imported

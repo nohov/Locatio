@@ -8,7 +8,7 @@ hackathons). Each hackathon lives at `<slug>.devfolio.co`; projects at
 Module: `sources/devfolio.py` → `data/raw/devfolio.jsonl`
 
 > **Not shipped.** devfolio.co/robots.txt states: "AI training crawlers and bulk data
-> collectors are not allowed." Locatio respects that: Devfolio winners are not in
+> collectors are not allowed." Kindling respects that: Devfolio winners are not in
 > `data/raw/`, the rankings or the idea lists, and the module refuses to run unless
 > given `--i-have-permission`. One exploratory run (~130 requests, 7,295 winners
 > across 812 hackathons) was made before the notice was reviewed; its output was

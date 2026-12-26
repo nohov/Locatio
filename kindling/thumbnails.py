@@ -5,7 +5,7 @@
 - Otherwise the project's own website: the preview image it offers for link previews (og:image).
   GitHub's automatic repository cards are skipped; they are only text, unreadable at this size.
 
-    python -m locatio.thumbnails    # macOS only, uses its sips tool; skips pictures already saved
+    python -m kindling.thumbnails    # macOS only, uses its sips tool; skips pictures already saved
 """
 from __future__ import annotations
 

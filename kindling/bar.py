@@ -13,7 +13,7 @@ on whether it finished at the top or won some other prize:
 Personal projects (``data/builders``) met their bar, followers and stars or points, when
 they were collected, so here they only have to be free of crypto.
 
-    python -m locatio.bar       # how many projects each kind of event lets through
+    python -m kindling.bar       # how many projects each kind of event lets through
 """
 from __future__ import annotations
 

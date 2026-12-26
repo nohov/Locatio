@@ -1,8 +1,8 @@
-"""Build site/, the offline page for browsing the projects that clear the bar in locatio.bar.
+"""Build site/, the offline page for browsing the projects that clear the bar in kindling.bar.
 
-    python -m locatio.ui        # standard library only; then open locatio.html
+    python -m kindling.ui        # standard library only; then open kindling.html
 
-site/ holds index.html, the projects as projects.js and their pictures (see locatio/thumbnails.py)
+site/ holds index.html, the projects as projects.js and their pictures (see kindling/thumbnails.py)
 in pictures/, a few dozen to a file. They are scripts, not JSON, so they also load from disk.
 Publish that folder as it is.
 """
@@ -26,7 +26,7 @@ TEMPLATE = Path(__file__).with_name("ui.html")
 SEARCH = Path(__file__).with_name("search.js")
 WRITEUP = 1500       # characters of each writeup the search can see
 SITE = ROOT / "site"
-OUT = ROOT / "locatio.html"   # opens the site
+OUT = ROOT / "kindling.html"   # opens the site
 PACK = 30            # pictures to a file
 
 

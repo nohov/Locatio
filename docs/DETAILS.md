@@ -17,7 +17,9 @@ Locatio collects **winning hackathon projects from public sources**: Devpost plu
 
 ## Browse it
 
-Run `python -m locatio.ui` (no installs needed), then open `locatio.html`. The page is called Kindling. It works offline and has search, a tab per source, saved projects (kept in your browser) and a random pick.
+Open <https://nohov.github.io/kindling/>. GitHub rebuilds it on every push to `main`, without pictures.
+
+To build your own copy, run `python -m locatio.ui` (needs only Python), then open `locatio.html`. It works offline and has search, a tab per source, saved projects (kept in your browser) and a random pick.
 
 It's built into `site/`, which can be published as it is. Pictures come from `python -m locatio.thumbnails` (macOS only); run that before rebuilding the page.
 

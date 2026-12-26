@@ -1,5 +1,7 @@
 # Hackathon winner data sources — survey
 
+> The code described here is no longer in this repo; see [an earlier version](https://github.com/nohov/kindling/tree/a963ce7).
+
 > **Implementation status (2026-12-15).** Built from this survey:
 > - **P1 sources:** Space Apps, Congressional App Challenge, AI Tinkerers, Cerebral Valley, DEV, AKINDO, Metagame and the Devpost HF dump.
 > - **P2 sources:** HackQuest, Hashnode, Microsoft AI Agents, Imagine Cup, Hackaday and Ludum Dare.

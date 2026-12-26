@@ -19,19 +19,17 @@ Locatio collects **winning hackathon projects from public sources**: Devpost plu
 
 Run `python -m locatio.ui` (no installs needed), then open `locatio.html`. The page is called Kindling. It works offline and has search, a tab per source, saved projects (kept in your browser) and a random pick.
 
-It's built into `site/`, which can be published as it is. Pictures come from `python -m sources.thumbnails` (macOS only); run that before rebuilding the page.
+It's built into `site/`, which can be published as it is. Pictures come from `python -m locatio.thumbnails` (macOS only); run that before rebuilding the page.
 
 Search (`locatio/search.js`) reads titles, pitches, topics and the start of each writeup, ranks the best match first, corrects typos and knows related words; add your own to `RELATED`.
 
 The page shows two kinds of project, both from 2024 on and with no crypto.
 
-**Personal projects** (`sources/builders.py`) come from people rather than prizes:
+**Personal projects** (`data/builders/`) come from people rather than prizes:
 
 - GitHub: 500+ stars, on a personal account whose owner has 2,000+ followers or works somewhere like Anthropic, OpenAI, Vercel or NVIDIA. Cards link their website and X profile.
-- X: posts with 500+ likes and a picture or video where someone shows a thing they built themselves. They need 10,000+ X followers, or 2,000+ and a notable employer. To always check someone, add their handle to `X_HANDLES`.
+- X: posts with 500+ likes and a picture or video where someone shows a thing they built themselves. They need 10,000+ X followers, or 2,000+ and a notable employer.
 - Hacker News: "Show HN" posts with 250+ points.
-
-Refresh them with `python -m sources.builders` (needs the GitHub CLI, logged in), then rebuild the page.
 
 **Hackathon winners** must clear the bar in `locatio/bar.py`. Participation prizes, pool payouts and novelty awards don't count as wins. The rest need this many hard-engineering topics (FPGA, robotics, model training...) in the writeup:
 
@@ -104,20 +102,9 @@ One JSON object per line. One record is one winning project at one hackathon (`l
 
 "Winner" means a project that won a prize, placed, or was named a finalist or nominee, as each source defines it. Hackathon participant names are not stored. The personal projects in `data/builders/` do name their builder, from their public GitHub, X or Hacker News profile, so that they get credit.
 
-## Reproduce
+## Collecting the data again
 
-```bash
-python -m venv .venv && .venv/Scripts/python -m pip install -r requirements.txt   # bin/python on macOS/Linux
-python -m sources.devpost --workers 4          # stages: hackathons → galleries → projects → write (resumable)
-python -m sources.devpost_hf --stage write     # CC BY dump, only for hackathons the crawl did not cover
-python -m sources.<name>                       # any other module in sources/
-python -m locatio.rank                         # embeddings + novelty → data/rankings.csv.gz
-python -m locatio.report --candidates 3000     # candidates for LLM curation
-python -m locatio.report                       # RANKINGS.md, IDEAS.md, data/ideas.csv
-python -m unittest tests.test_rank
-```
-
-All network access goes through `locatio/http.py`. It caches pages on disk, rate-limits each host and backs off on 429/5xx. Each source's robots.txt was checked by hand; the result is in its `docs/sources/` page.
+This repo holds the finished data and the page. The scrapers, ranking code and tests that produced it were removed to keep it small. They are still in [an earlier version](https://github.com/nohov/kindling/tree/a963ce7), and the `sources/`, `locatio.rank` and `locatio.report` commands in these docs refer to it.
 
 ## Licences and attribution
 
@@ -125,6 +112,6 @@ All network access goes through `locatio/http.py`. It caches pages on disk, rate
 - **Project text**: belongs to the original authors and platforms. It is redistributed here for research and idea discovery, with links back to each original page. Some sources (TAIKAI, Hashnode, lablab/Starfield) publish `ai-train=no` content signals, so **don't use this data to train models**.
 - **Devpost backfill**: [`xenosaac/alphahack-devpost`](https://huggingface.co/datasets/xenosaac/alphahack-devpost), CC BY 4.0. It is used only for hackathons the live crawl didn't cover and as a text source for projects whose pages weren't re-fetched.
 - **Metagame `events.json`**: [`shoryabansalgithub/hack-ideas-`](https://github.com/shoryabansalgithub/hack-ideas-), MIT, © 2026 Metagame contributors.
-- **hackwinnerdb**: [`notsointresting/hackwinnerdb`](https://github.com/notsointresting/hackwinnerdb), CC BY 4.0. The importer is in place, but every current entry comes from Devpost, so it contributes nothing yet.
+- **hackwinnerdb**: [`notsointresting/hackwinnerdb`](https://github.com/notsointresting/hackwinnerdb), CC BY 4.0. Every current entry comes from Devpost, so it contributes nothing yet.
 
 If you are a platform owner and want your data removed, open an issue.

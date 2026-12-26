@@ -10,7 +10,7 @@ on whether it finished at the top or won some other prize:
     STRONG                 1             2
     anywhere else          2             3        (plus public code and a full writeup)
 
-Personal projects (``sources.builders``) met their bar, followers and stars or points, when
+Personal projects (``data/builders``) met their bar, followers and stars or points, when
 they were collected, so here they only have to be free of crypto.
 
     python -m locatio.bar       # how many projects each kind of event lets through

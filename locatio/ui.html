@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kindling</title>
+<meta name="claude:search" content="Kindling, a searchable idea bank of about 3,000 finished projects: hackathon winners and personal projects from X, GitHub and Hacker News. Search in plain words, filter by source, expand a project to read its writeup, save favourites, or get one at random. A black page with white text and a list with small pictures.">
+<style>
+:root { color-scheme: dark; --ink: #fff; --muted: #ccc; --line: #262626; --field: #1c1c1c; --accent: #54a9ff; --ease-out: cubic-bezier(.23, 1, .32, 1); font: 16px/1.5 Inter, "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--ink); background: #000; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+.wrap { width: min(100% - 32px, 820px); margin: 0 auto; }
+.bar { position: sticky; top: 0; z-index: 1; padding-top: 16px; background: #000; border-bottom: 1px solid var(--line); }
+.top { display: flex; gap: 12px; align-items: center; }
+h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.02em; }
+input, button { font: inherit; color: inherit; border: 0; }
+#q, button { height: 44px; border-radius: 6px; padding: 0 14px; background: var(--field); }
+#q::placeholder { color: var(--muted); }
+button { cursor: pointer; transition: transform 160ms var(--ease-out); }
+button:active { transform: scale(.97); }
+button:disabled { opacity: .5; cursor: default; }
+.search { position: relative; flex: 1; min-width: 0; }
+.search #q { width: 100%; }
+kbd { position: absolute; right: 12px; top: 11px; width: 22px; height: 22px; border: 1px solid #444; border-radius: 4px; font-family: inherit; font-size: 13px; line-height: 20px; text-align: center; color: var(--muted); pointer-events: none; }
+#q:focus ~ kbd, #q:not(:placeholder-shown) ~ kbd { display: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tabs { display: flex; gap: 24px; min-width: 0; margin: 6px 0 0; padding: 0; border: 0; overflow-x: auto; scrollbar-width: none; }
+.tabs label { position: relative; flex: none; padding: 11px 0; border-bottom: 2px solid transparent; font-size: 15px; font-weight: 500; color: var(--muted); }
+.tabs span { font-size: 13px; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+mark { color: inherit; background: none; text-decoration: underline 2px #3d7ab8; text-underline-offset: 3px; }
+.tabs label:has(:checked) { color: var(--ink); }
+.tabs label:has(:checked) { border-color: var(--ink); }
+.tabs label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
+.tabs input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+#count { margin: 14px 0 0; font-size: 14px; color: var(--muted); }
+ol { list-style: none; margin: 0; padding: 0; }
+li { display: flex; gap: 20px; justify-content: space-between; align-items: flex-start; padding: 18px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+li > div { flex: 1; min-width: 0; }
+li img { flex: none; width: 128px; aspect-ratio: 16/10; object-fit: cover; border-radius: 6px; background: var(--field); }
+li img:not([src]) { content: url("data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA="); }
+h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 600; }
+a { color: inherit; text-decoration-color: #666; text-underline-offset: 3px; }
+h2 a { text-decoration: none; }
+h2 a:focus-visible { outline: none; text-decoration: underline 2px var(--accent); }
+li p { margin: 4px 0 0; }
+h2, .pitch { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.open h2, .open .pitch { display: block; }
+.meta { display: flex; flex-wrap: wrap; gap: 0 10px; align-items: center; margin-top: 4px; font-size: 14px; color: var(--muted); }
+.meta > :nth-child(2) { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tag { padding: 2px 7px; border-radius: 4px; background: var(--field); color: var(--ink); font-size: 13px; }
+.meta button { height: 40px; margin: 0 -8px; padding: 0 10px; background: none; }
+.meta button:last-child { margin-left: 0; }
+.save { font-size: 20px; line-height: 1; }
+[aria-pressed=true].save { color: #ffc53d; }
+.full { transition: opacity 180ms var(--ease-out); }
+.full p { margin: 8px 0 0; }
+.full a { margin-right: 16px; }
+@starting-style { .full { opacity: 0; } }
+#more { display: block; margin: 20px auto 60px; }
+#tries { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+dialog { width: min(100% - 32px, 560px); max-height: calc(100% - 32px); padding: 24px; border: 1px solid #333; border-radius: 12px; background: #0d0d0d; color: var(--ink); transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out); }
+dialog::backdrop { background: rgb(0 0 0 / .7); }
+@starting-style { dialog[open] { opacity: 0; transform: scale(.97); } }
+#idea { list-style: none; }
+#idea li { flex-direction: column-reverse; padding: 0 0 16px; border: 0; }
+#idea li > div { width: 100%; }
+#idea img { width: min(100%, 288px); aspect-ratio: 16/10; }
+#idea h2 { font-size: 24px; }
+.actions { position: sticky; bottom: -24px; display: flex; gap: 8px; margin: 0 -24px -24px; padding: 16px 24px; background: #0d0d0d; border-top: 1px solid var(--line); }
+.actions :first-child { background: #fff; color: #000; }
+.actions :last-child { margin-left: auto; }
+@media (hover: hover) and (pointer: fine) {
+  button:hover { background: #2b2b2b; }
+  .meta button:hover { background: none; color: var(--ink); }
+  .actions :first-child:hover { background: #ddd; }
+  .tabs label:hover { color: var(--ink); }
+  a:hover { text-decoration: underline; }
+  #list > li { cursor: pointer; }
+  #list > li:hover { background: #0d0d0d; box-shadow: -16px 0 #0d0d0d, 16px 0 #0d0d0d; }
+}
+@media (hover: none) { kbd { display: none; } }
+@media (prefers-reduced-motion: reduce) { button, dialog { transition: none; } button:active { transform: none; } }
+[hidden] { display: none !important; }
+@media (max-width: 640px) { kbd { display: none; } }
+@media (max-width: 520px) { .top { flex-wrap: wrap; justify-content: space-between; } .search { order: 1; flex-basis: 100%; } .tabs { gap: 18px; } li { gap: 14px; } #list img { width: 88px; aspect-ratio: 1; } #one { padding: 0 12px; } }
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap">
+  <div class="top">
+    <h1>Kindling</h1>
+    <div class="search">
+      <input id="q" type="search" placeholder="Try: help deaf people talk" aria-label="Search projects" autocomplete="off">
+      <kbd aria-hidden="true">/</kbd>
+    </div>
+    <button id="one" type="button">Surprise me</button>
+  </div>
+  <fieldset class="tabs" id="tabs" aria-label="Source">
+    <label><input type="radio" name="tab" value="" checked>All <span></span></label>
+    <label><input type="radio" name="tab" value="x">X <span></span></label>
+    <label><input type="radio" name="tab" value="github">GitHub <span></span></label>
+    <label><input type="radio" name="tab" value="hackernews">Hacker News <span></span></label>
+    <label><input type="radio" name="tab" value="hackathon">Hackathons <span></span></label>
+    <label><input type="radio" name="tab" value="saved">Saved <span></span></label>
+  </fieldset>
+</div></header>
+<main class="wrap">
+  <p id="count" role="status">Loading…</p>
+  <div id="tries" hidden></div>
+  <ol id="list"></ol>
+  <button id="more" type="button" hidden>Show more</button>
+</main>
+<dialog id="surprise" aria-label="One project">
+  <ol id="idea"></ol>
+  <div class="actions"><button id="another" type="button" autofocus>Another</button><button id="close" type="button">Close</button></div>
+</dialog>
+<script src="projects.js"></script>
+<script type="module">
+__SEARCH__
+const $ = id => document.getElementById(id);
+const PAGE = 50;
+const SOURCES = { x: "X", github: "GitHub", hackernews: "Hacker News" };
+const read = ([title, pitch, source, year, hackathon, prize, url, rank, , , topics, top, links, image, writeup, id]) =>
+  ({ title, pitch, source: top === "personal" ? source : "hackathon", year, hackathon, prize, url, rank, topics, links, image, writeup, id });
+
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+// The pitch without the part the title already says.
+function rest({ title, pitch }) {
+  const stem = title.replace(/…$/, ""), at = pitch.indexOf(stem);
+  if (at < 0 || at > 20) return pitch;
+  const after = pitch.slice(at + stem.length);
+  if (after && !/[…!?.]$/.test(title) && !/^\s*[.!?:–—-]/.test(after)) return pitch;   // "Pomme is a rover" needs its first word
+  return title.endsWith("…") ? "…" + after.trimStart() : after.replace(/^[\s.!:–—-]+/, "");
+}
+
+const linkName = url => /\/\/(www\.)?x\.com\/\w+\/status/.test(url) ? "Post" : /\/\/(www\.)?x\.com/.test(url) ? "X profile" : /github\.com/.test(url) ? "Code"
+  : /news\.ycombinator/.test(url) ? "Discussion" : "Website";
+
+function anchor(text, url) {
+  const link = element("a", text);
+  if (/^https?:\/\//i.test(url)) { link.href = url; link.target = "_blank"; link.rel = "noreferrer"; }
+  return link;
+}
+
+let marks = null;   // patterns to highlight, or null when nothing is searched
+
+function highlight(node, text) {
+  const parts = text.split(/([\p{L}\p{N}]+)/u);   // words are at the odd places
+  for (let i = 0; i < parts.length; i++) {
+    let size = 0;
+    if (marks && i % 2) for (const n of [5, 3, 1]) {
+      const phrase = " " + normal(parts.slice(i, i + n).join(""));
+      if (!size && marks.some(mark => (phrase + " ").match(mark)?.[0] === phrase)) size = n;
+    }
+    node.append(size ? element("mark", parts.slice(i, i + size).join("")) : parts[i]);
+    if (size) i += size - 1;
+  }
+}
+
+// Takes turns between the sources, so no one of them fills the top.
+function mixed(list) {
+  const groups = Object.values(Object.groupBy(list, p => p.source));
+  return list.map((_, i) => i).flatMap(i => groups.flatMap(group => group[i] ?? []));
+}
+
+// Browser storage can be missing or refuse; the page then just forgets.
+const recall = (store, key) => { try { return JSON.parse(self[store].getItem(key)); } catch { return null; } };
+const keep = (store, key, value) => { try { self[store].setItem(key, JSON.stringify(value)); } catch { /* forgets */ } };
+
+// The key keeps an earlier name of the page, so nobody loses their saves.
+const saved = new Set(recall("localStorage", "prior-art-saved") ?? []);
+
+function saveButton(p) {
+  const button = element("button", "", "save");
+  button.type = "button";
+  button.dataset.id = p.id;
+  button.onclick = () => {
+    if (!saved.delete(p.id)) saved.add(p.id);
+    keep("localStorage", "prior-art-saved", [...saved]);
+    for (const same of document.querySelectorAll(".save")) if (same.dataset.id === p.id) paint(same);
+    count();
+    if (saved.has(p.id) && !matchMedia("(prefers-reduced-motion: reduce)").matches) button.animate([{ transform: "scale(.8)" }, { transform: "scale(1)" }], { duration: 200, easing: "cubic-bezier(.23, 1, .32, 1)" });
+  };
+  paint(button);
+  return button;
+}
+
+function paint(button) {
+  const on = saved.has(button.dataset.id);
+  button.textContent = on ? "★" : "☆";
+  button.ariaPressed = on;
+  button.ariaLabel = button.title = "Save";
+}
+
+// Pictures come a few dozen to a file, loaded when one of them is about to be seen.
+const packs = {};
+const seen = new IntersectionObserver(entries => {
+  for (const { target: image, isIntersecting } of entries) if (isIntersecting) {
+    seen.unobserve(image);
+    const [file, place] = image.dataset.at.split(".");
+    packs[file] ??= new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = `pictures/${file}.js`;
+      script.onload = () => resolve(self.PICTURES[file]);
+      script.onerror = reject;
+      document.head.append(script);
+    });
+    packs[file].then(pictures => { image.src = "data:image/jpeg;base64," + pictures[place]; }).catch(() => image.remove());
+  }
+}, { rootMargin: "400px" });
+
+const watch = node => node.querySelectorAll("img:not([src])").forEach(image => seen.observe(image));
+
+const short = p => [p.hackathon.split(" | ")[0].replace(/, [\d,]+ \w+ followers$| on Hacker News$/, ""), p.prize.split(" | ")[0].split(" @ ")[0].replace(/ GitHub| Hacker News| on X$/, ""), p.year].filter(Boolean).join(" · ");
+
+// Enough of a writeup to get the idea, ending at a sentence. Search still sees all of it.
+function opening(text, limit = 600) {
+  text = text.replace(/[-=_|:]{3,}/g, " ").replace(/\s+/g, " ").trim();
+  if (text.length <= limit) return text;
+  const cut = text.slice(0, limit), end = Math.max(...[". ", "! ", "? "].map(stop => cut.lastIndexOf(stop)));
+  return end > limit / 2 ? cut.slice(0, end + 1) : cut.slice(0, cut.lastIndexOf(" ")) + "…";
+}
+
+// Everything known about a project: the writeup, who made it, and links.
+function full(p) {
+  const box = element("div", "", "full");
+  if (p.writeup && !p.pitch.startsWith(p.writeup)) box.append(element("p", opening(p.writeup)));
+  box.append(element("p", [p.hackathon, p.prize, p.topics.join(", ")].filter(Boolean).join(" · "), "facts"));
+  const links = document.createElement("p");
+  links.append(anchor("Open project", p.url), ...p.links.map(url => anchor(linkName(url), url)));
+  box.append(links);
+  return box;
+}
+
+function card(p, open = false) {
+  const item = document.createElement("li"), body = document.createElement("div"), heading = document.createElement("h2");
+  const title = anchor("", p.url);
+  highlight(title, p.title);
+  heading.append(title);
+  body.append(heading);
+  const pitch = rest(p);
+  if (pitch) {
+    const text = element("p", "", "pitch");
+    highlight(text, pitch);
+    body.append(text);
+  }
+  const line = element("div", "", "meta"), toggle = element("button", "More");
+  line.append(element("span", SOURCES[p.source] ?? "Hackathon", "tag"), element("span", short(p) + (marks && !body.querySelector("mark") ? " · matches in the writeup" : "")));
+  if (!open) line.append(toggle);
+  line.append(saveButton(p));
+  body.append(line);
+  item.append(body);
+  if (p.image) {
+    const image = document.createElement("img");
+    image.alt = ""; image.dataset.at = p.image;
+    item.append(image);
+  }
+  let details;
+  const flip = () => {
+    if (details) details = void details.remove(); else body.append(details = full(p));
+    item.classList.toggle("open", Boolean(details));
+    toggle.textContent = details ? "Less" : "More";
+    toggle.ariaExpanded = Boolean(details);
+  };
+  if (open) { flip(); return item; }
+  toggle.type = "button";
+  toggle.ariaExpanded = false;
+  item.onclick = event => {
+    if (event.target === toggle || !event.target.closest("a, button, .full") && !String(getSelection())) flip();
+  };
+  return item;
+}
+
+let projects = [], searchable, result, found = [], shown = 0;
+const tabs = [...document.querySelectorAll("[name=tab]")];
+const inTab = (p, tab) => !tab || (tab === "saved" ? saved.has(p.id) : p.source === tab);
+
+function count() {
+  for (const input of tabs) input.parentElement.querySelector("span").textContent = result.found.filter(p => inTab(p, input.value)).length.toLocaleString();
+}
+
+function more() {
+  const start = shown;
+  shown = Math.min(shown + PAGE, found.length);
+  $("list").append(...found.slice(start, shown).map(p => card(p)));
+  watch($("list"));
+  $("more").hidden = shown === found.length;
+  return $("list").children[start];
+}
+
+function show() {
+  const query = $("q").value.trim(), tab = tabs.find(input => input.checked).value;
+  result = search(searchable, query);
+  marks = result.marks;
+  count();
+  found = result.found.filter(p => inTab(p, tab));
+  if (tab === "saved" && !query) {
+    const order = [...saved].reverse();   // newest first
+    found.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+  }
+  $("count").textContent = found.length ? !query ? `${found.length.toLocaleString()} project${found.length === 1 ? "" : "s"}`
+      : `${found.length.toLocaleString()} match${found.length === 1 ? "" : "es"} for “${result.corrected || query}”, best first`
+    : !query ? "Nothing saved yet. Press ☆ on any project to keep it here."
+    : `Nothing for “${query}” here. ${result.found.length ? "Another tab has matches." : "Try one of these:"}`;
+  $("tries").hidden = result.found.length > 0;
+  $("one").disabled = !found.length;
+  seen.disconnect();
+  $("list").replaceChildren();
+  shown = 0;
+  more();
+  scrollTo(0, 0);
+  keep("sessionStorage", "prior-art-view", { query, tab });   // still there when you come back from a project
+}
+
+let last;
+function surprise() {
+  let p;
+  do p = found[Math.floor(Math.random() * found.length)]; while (p === last && found.length > 1);
+  last = p;
+  $("idea").replaceChildren(card(p, true));
+  watch($("idea"));
+  $("surprise").scrollTop = 0;
+}
+
+try {
+  projects = mixed(self.PROJECTS.map(read));
+  searchable = index(projects);
+  const view = recall("sessionStorage", "prior-art-view");
+  $("q").value = view?.query ?? "";
+  for (const input of tabs) if (input.value === view?.tab) input.checked = true;
+  for (const word of ["robotics", "music", "sign language", "games", "maps"]) {
+    const button = element("button", word);
+    button.type = "button";
+    button.onclick = () => { $("q").value = word; show(); };
+    $("tries").append(button);
+  }
+  let timer;
+  $("q").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(show, 150); });
+  addEventListener("keydown", event => {
+    if (event.key === "/" && document.activeElement !== $("q") && !$("surprise").open) { event.preventDefault(); $("q").focus(); $("q").select(); }
+    if (event.key === "Escape" && document.activeElement === $("q") && $("q").value) { event.preventDefault(); $("q").value = ""; show(); }
+  });
+  $("tabs").addEventListener("change", () => show());
+  $("one").addEventListener("click", () => { surprise(); $("surprise").showModal(); });
+  $("another").addEventListener("click", surprise);
+  $("close").addEventListener("click", () => $("surprise").close());
+  $("surprise").addEventListener("click", event => { if (event.target === $("surprise")) $("surprise").close(); });
+  new IntersectionObserver(([entry]) => { if (entry.isIntersecting && !$("more").hidden) more(); }, { rootMargin: "800px" }).observe($("more"));
+  $("more").addEventListener("click", () => more()?.querySelector("a").focus({ preventScroll: true }));
+  show();
+} catch (error) {
+  $("count").textContent = `Couldn't load the projects: ${error.message}`;
+}
+</script>
+</body>
+</html>

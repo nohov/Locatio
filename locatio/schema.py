@@ -37,6 +37,9 @@ _SECRET_RE = re.compile(
 )
 
 
+EMAIL = re.compile(r"(?<![\w.+-])(?!git@)[\w.+-]+@[\w-]+(\.[\w-]+)+")
+
+
 def redact_secrets(text: str | None) -> str | None:
     if not text:
         return text

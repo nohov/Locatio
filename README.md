@@ -6,11 +6,9 @@ Project ideas: about 3,000 finished projects to get you started, from hackathon 
 
 ## Browse
 
-```bash
-python -m locatio.ui      # Python only, nothing to install
-```
+**[Open Kindling](https://nohov.github.io/kindling/)**: nothing to install. You can search, save favourites, or get a random idea.
 
-Then open `locatio.html`. You can search, save favourites, or get a random idea. To add pictures (macOS only), run `python -m locatio.thumbnails` first.
+To use it offline or with pictures, [build it yourself](docs/DETAILS.md#browse-it).
 
 There's also a reading list of [150 unusual hackathon winners](IDEAS.md).
 

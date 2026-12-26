@@ -2,7 +2,7 @@
 
     python -m locatio.ui        # standard library only; then open locatio.html
 
-site/ holds index.html, the projects as projects.js and their pictures (see sources/thumbnails.py)
+site/ holds index.html, the projects as projects.js and their pictures (see locatio/thumbnails.py)
 in pictures/, a few dozen to a file. They are scripts, not JSON, so they also load from disk.
 Publish that folder as it is.
 """

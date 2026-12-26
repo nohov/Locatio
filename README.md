@@ -10,7 +10,7 @@ Project ideas: about 3,000 finished projects to get you started, from hackathon 
 python -m locatio.ui      # Python only, nothing to install
 ```
 
-Then open `locatio.html`. You can search, save favourites, or get a random idea. To add pictures (macOS only), run `python -m sources.thumbnails` first.
+Then open `locatio.html`. You can search, save favourites, or get a random idea. To add pictures (macOS only), run `python -m locatio.thumbnails` first.
 
 There's also a reading list of [150 unusual hackathon winners](IDEAS.md).
 

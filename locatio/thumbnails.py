@@ -1,11 +1,11 @@
 """Small pictures for the projects on the page, saved in ``images/``. Projects without a good one are shown as text.
 
-- X: the picture or video still from the post, from the pages sources.builders cached.
+- X: the picture or video still from the post, from X pages cached in data/work/ (not in git).
 - Anything with a YouTube demo: the video's still.
 - Otherwise the project's own website: the preview image it offers for link previews (og:image).
   GitHub's automatic repository cards are skipped; they are only text, unreadable at this size.
 
-    python -m sources.thumbnails    # macOS only, uses its sips tool; skips pictures already saved
+    python -m locatio.thumbnails    # macOS only, uses its sips tool; skips pictures already saved
 """
 from __future__ import annotations
 
@@ -21,11 +21,11 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from locatio.bar import builders, passing
-from locatio.schema import Project, read_all
-from locatio.ui import thumbnail
-from sources.builders import CACHE
+from .bar import builders, passing
+from .schema import ROOT, Project, read_all
+from .ui import thumbnail
 
+CACHE = ROOT / "data" / "work" / "builders"
 WIDTH = 288          # twice the size shown, for sharp screens
 MIN_BYTES = 2200     # a smaller file is a blank or nearly black frame
 MAX_BYTES = 12_000_000

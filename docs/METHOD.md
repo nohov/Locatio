@@ -1,5 +1,7 @@
 # Method: ranking winning hackathon projects by novelty
 
+> The code described here is no longer in this repo; see [an earlier version](https://github.com/nohov/kindling/tree/a963ce7).
+
 The question we answer for every winning project: **how unlike is it to the
 winning projects of *other* hackathons?** A project that won by doing what
 dozens of winners elsewhere also did scores low; one with no close analogue

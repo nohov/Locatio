@@ -15,11 +15,11 @@ Kindling collects **winning hackathon projects from public sources**: Devpost pl
 
 ## Browse it
 
-Open <https://nohov.github.io/kindling/>. GitHub rebuilds it on every push to `main`, without pictures.
+Open <https://nohov.github.io/kindling/>. GitHub rebuilds it on every push to `main`.
 
 To build your own copy, run `python -m kindling.ui` (needs only Python), then open `kindling.html`. It works offline and has search, a tab per source, saved projects (kept in your browser) and a random pick.
 
-It's built into `site/`, which can be published as it is. Pictures come from `python -m kindling.thumbnails` (macOS only); run that before rebuilding the page.
+It's built into `site/`, which can be published as it is. Pictures are in `images/`. To fetch any that are missing, run `python -m kindling.thumbnails` (macOS only) before rebuilding the page.
 
 Search (`kindling/search.js`) reads titles, pitches, topics and the start of each writeup, ranks the best match first, corrects typos and knows related words; add your own to `RELATED`.
 
@@ -110,6 +110,7 @@ This repo holds the finished data and the page. The scrapers, ranking code and t
 
 - **Code**: MIT (see [LICENSE](../LICENSE)).
 - **Project text**: belongs to the original authors and platforms. It is redistributed here for research and idea discovery, with links back to each original page. Some sources (TAIKAI, Hashnode, lablab/Starfield) publish `ai-train=no` content signals, so **don't use this data to train models**.
+- **Pictures** in `images/`: small previews of each project's own image, video still or X post. They belong to their creators. To have one removed, open an issue.
 - **Devpost backfill**: [`xenosaac/alphahack-devpost`](https://huggingface.co/datasets/xenosaac/alphahack-devpost), CC BY 4.0. It is used only for hackathons the live crawl didn't cover and as a text source for projects whose pages weren't re-fetched.
 - **Metagame `events.json`**: [`shoryabansalgithub/hack-ideas-`](https://github.com/shoryabansalgithub/hack-ideas-), MIT, © 2026 Metagame contributors.
 - **hackwinnerdb**: [`notsointresting/hackwinnerdb`](https://github.com/notsointresting/hackwinnerdb), CC BY 4.0. Every current entry comes from Devpost, so it contributes nothing yet.

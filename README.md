@@ -8,7 +8,7 @@ Project ideas: about 3,000 finished projects to get you started, from hackathon 
 
 **[Open Kindling](https://nohov.github.io/kindling/)**: nothing to install. You can search, save favourites, or get a random idea.
 
-To use it offline or with pictures, [build it yourself](docs/DETAILS.md#browse-it).
+To use it offline, [build it yourself](docs/DETAILS.md#browse-it).
 
 There's also a reading list of [150 unusual hackathon winners](IDEAS.md).
 
